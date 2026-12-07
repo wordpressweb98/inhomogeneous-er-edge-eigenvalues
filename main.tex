@@ -1,0 +1,633 @@
+\documentclass[12pt, onecolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}  % Better font encoding
+\usepackage[left=0.5in, right=0.5in, top=0.8in, bottom=1in]{geometry}
+  % Adjusted margins for better readability
+\pagestyle{plain}
+\sloppy
+
+% Title and author settings
+\title{\textbf{Spectral Fluctuations in Inhomogeneous Random Graphs and Applications to Community Detection}}
+\author{Souvik Roy \\ Supervisor: Arijit Chakrabarty}
+\date{\today}  % Automatically inserts the current date
+
+% Math and formatting packages
+\usepackage{amsmath, amssymb, amsthm, mathtools, bbm}
+\numberwithin{equation}{section}  % Equation numbering within sections
+
+% Theorem-like environments
+\newtheorem{defn}{Definition}[section]
+\newtheorem{fact}{Fact}[section]
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}{Lemma}[section]
+\newtheorem{obs}{Observation}[section]
+\newtheorem{ass}{Assumption}[section]
+\newtheorem{conj}{theorem}[section]
+
+% Graphics and Figures
+\usepackage{graphicx}
+\graphicspath{ {./Images/} }
+\usepackage{caption, subcaption}
+\captionsetup{font=small, labelfont=bf}
+
+% Bibliography
+\usepackage[natbib=true, style=numeric, backend=biber]{biblatex}
+\addbibresource{references.bib}
+
+% Hyperlinks for references and citations
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+\urlstyle{same}
+% Table of Contents and Appendix Formatting
+\usepackage{tocbibind}  % Adds Bibliography to TOC
+\usepackage[toc,page]{appendix}
+
+% Abstract Formatting
+\usepackage{abstract}
+\renewcommand{\abstractnamefont}{\large\bfseries}
+\renewcommand{\abstracttextfont}{\normalfont\small}
+
+% Line spacing for readability
+\linespread{1.6}
+
+% Algorithms (if needed)
+\usepackage{algorithm, algorithmicx, algpseudocode}
+
+% Date Formatting
+
+\begin{document}
+\maketitle
+\begin{abstract}
+In this project, we study the edge eigenvalues of an inhomogeneous random graph, generalizing the results of \cite{20jsp} and \cite{19c}. Our main result shows that these eigenvalues fluctuate according to a Gaussian matrix with fixed dimension and a structured covariance. We apply our findings to the community detection problem.
+\end{abstract}
+\section{Introduction}
+Given a random graph $G_n$ with $n$ vertices, let $A_n$ denote the adjacency matrix of the graph with $A_n(i, j) = \mathbb{I}_{(i, j) \in E_n}$ where $E_n$ denotes the set of all undirected edges of $G_n$. Clearly, $A_n$ is a symmetric random matrix. Typically, the entries of $A_n$ are assumed to be independent for $1\leq i\leq j \leq n$, however, their distributions may not be identical. In the situation where the distributions are identical Bernoulli, such a graph is known to be an Erdös-Rényi Random Graph (ERRG). Such graphs are often denoted by $G(n, p_n)$, where $p_n$ denotes the edge probability. Typically, $p_n \to 0$. We consider an inhomogeneous extension of the ERRG, where we let 
+$$A_n(i, j) \sim Ber\left(\varepsilon_nf(i/n, j/n)\right)$$
+where $\varepsilon_n \geq 0$, and $f(x, y)$ is a non-negative function on $[0, 1]^2$. 
+ \iffalse
+The joint fluctuation of the edge eigenvalues of $A_n$ upon certain conditions on the integral operator of $f$ has been established in \cite{20jsp} to be a multivariate normal. In the present report, we generalize the assumptions on the integral operator of $f$, and establish that $\lambda_i(A_n) - \mathbb{E}[\lambda_i(A_n)]$ is asymptotically distributed according to $\lambda_i(Z)$, where $Z$ is a symmetric Gaussian matrix of fixed order, with a covariance structure. Under the assumptions in \cite{20jsp}, this matrix becomes a singular entry, hence our result is a generalization of theirs. We shall include further work later trying to weaken the assumptions of the present article. 
+\fi
+Let $\lambda_1(A_n) \geq \lambda_2(A_n) \geq \dots \lambda_n(A_n)$ be the eigenvalues of $A_n$. It was shown in \cite{19c} that the empirical spectral distribution after centering and scaling by $\sqrt{n\varepsilon_n)}$ converges to a compactly supported measure $\mu_f$, which is absolutely continuous if $f$ is bounded away from $0$. The mathematical foundations of the inhomogeneous ERRG arise from the work in \cite{Bollob_s_2007}, where they consider $\varepsilon_n = n^{-1}$ so as to ensure that the average degree is bounded. In \cite{20jsp}, the case where the average degree is unbounded is considered, where they extend the work of \cite{Erd_s_2013} to the top $k$ eigenvalues under the assumption that $(\ln n)^{\xi} \ll n\varepsilon_n$ for some $\xi > 8$. The edge eigenvalues have a Gaussian fluctuation under this assumption. 
+
+The work in \cite{20jsp} extends naturally to studying stochastic block models with different edge probabilities. However, their results hold only if the eigenvalues of the integral operator of $f$ are distinct. Hence, for edge probabilities according to $(s - p)I_n + p11^T$, the results in \cite{20jsp} cannot be applied. Random graphs of this structure often arise in community detection, where the intra-community edge probability is typically higher than the inter-community edge probability, and one might be interested in the number of communities. To construct a test for this problem, the statistic must involve the eigenvalues of $A_n$ since the ordering of the vertices will usually be unknown. The aim of the present report is to obtain a joint fluctuation of the edge eigenvalues in the case where the integral operator of $f$ might have multiple eigenvalues. In fact, we show, 
+ \begin{equation}\label{eqn:absolutefirst}
+        \lambda_i(A_n) \approx n\varepsilon_n\theta_i + \lambda_{j_i}(\sqrt{\varepsilon_n}Z_i + D) 
+    \end{equation}
+for a Gaussian matrix $Z_i$ and a deterministic matrix $D$ both of order equal to the multiplicity of the $j_i$th eigenvalue of the integral operator of $f$, which is assumed to be finite. In the case with distinct eigenvalues, the result easily reduces to the ones in \cite{20jsp}. In case of the community detection problem, \ref{eqn:absolutefirst} reduces to 
+\begin{equation}
+        \lambda_i(A_n) \approx n\varepsilon_n\theta_i + \Delta + \lambda_{j_i}(Z_i) 
+    \end{equation}
+since $D$ turns out to be a multiple of identity. One of our main results is that the above holds generally, that is, 
+\begin{equation} \label{eqn:absolutesecond}
+        \lambda_i(A_n) \approx n\varepsilon_n\theta_i + \psi_i + \sqrt{\varepsilon_n}\lambda_{j_i}(Z_i) .
+    \end{equation}
+
+The report is organized as follows. The mathematical setup and the main result of the paper are stated in Section \ref{sec:res}. Section \ref{sec:proof} contains the proofs of the results, with the main step being the proof of the spacing criterion which appears in Section \ref{sec:spacing}. Section \ref{sec:comdet} contains an application of our result to the community detection problem. The last section outlines the limitations of the results and possible future direction of work.
+\section{Setup and Results} \label{sec:res}
+Let $f : [0, 1] \times [0, 1] \to [0, \infty)$ be a symmetric and Riemann integrable function, that is, 
+$$f(x, y) = f(y, x) \forall x,y\in[0, 1]$$
+and the set of discontinuities of $f$ on $[0, 1]^2$ has Lebesgue measure zero. The integral operator $I_f$ of $f$ with kernel $f$ is defined on $L^2[0, 1]$ to itself to be 
+$$(I_f(g))(x) = \int_0^1f(x, y)g(y)dy\forall x\in [0, 1].$$
+We assume that $I_f$ is a non negative definite operator and the range of $I_f$ has finite dimension. Under these assumptions, it follows that $I_f$ is a compact self adjoint operator and hence has $k$ non zero eigenvalues $\theta_1 \geq \theta_2 \geq \dots \geq \theta_k > 0$, where $k$ is the dimension of the range of $I_f$. Let us assume that each $\theta_i$ has multiplicity $k_i$ and there are $m$ distinct eigenvalues. Let $T = \sum_1^m k_i$. Assume without loss of generality, that $\theta_1 > \theta_2 > \dots > \theta_m$. We partition $[T]$ into $m$ disjoint sets $B_i = \{k_{i - 1}+ 1, \dots, k_{i - 1} + k_{i}\}$ where $k_0  = 0$ and $i\in [m]$. We can extend $\{\theta_1, \theta_2, \dots, \theta_m\}$ to a multiset of length $T$ by adding equal elements. One therefore obtains an orthonormal set $\{r_1, \dots, r_k\}$ in $L^2[0, 1]$. It also follows by assumption that each $r_i$ is also Riemann integrable. For any $g\in L^2[0, 1]$, we have, 
+$$(I_f(g))(y) = \sum_{i = 1}^k\theta_ir_i(y)\int_0^1g(x)r_i(x)dx$$
+for almost all $y \in [0, 1]$. Since $g$ is an arbitrary function in $L^2[0, 1]$, it follows that, 
+$$f(x, y) = \sum_{i = 1}^k\theta_ir_i(x)r_i(y)$$
+for almost all $x, y\in [0, 1]$. Without loss of generality we shall further assume that the above is true \textbf{for all }$x, y\in [0, 1]$. 
+\begin{defn}
+    $f$ is said to satisfy Condition \textbf{C} if any of the following holds for the orthogonal functions $r_i$.
+    \begin{itemize}
+        \item The functions $r_i$ are \textbf{piecewise Lipschitz} for each $i$, that is, for each $i$, there exists a partition $0 = t_1^i < t_2^i < \dots < t_{m_i}^i = 1$ and positive constants $K_j^i$, $j\in [m_i - 1]$ such that, 
+    $$|r_i(x) - r_i(y)| \leq K_j^i|x - y|$$
+    for all $x, y \in [t_j^i, t_{j + 1}^i)$.
+    \item The functions $r_i$ are \textbf{piecewise differentiable with integrable derivatives}.
+    \item The functions $r_i$ are of \textbf{bounded variation}.
+    \end{itemize}
+\end{defn}
+\begin{defn}
+    $f$ is said to satisfy condition \textbf{D} if $r_i(x)$ has a piecewise continuous derivative for each $i \in [k]$. 
+\end{defn}
+We note that condition $D$ is stronger than $C$ since the derivative is assumed to be continuous here instead of just Riemann integrable. Our first main assumption is that $f$ belongs to one of the above classes.
+\begin{ass}\label{ass:2.1}
+    $f$ satisfies Condition \textbf{C}.
+\end{ass}
+In one of the theorems we would require the stronger assumption that $f$ satisfies condition \textbf{D}.
+\begin{ass}
+    $f$ satisfies Condition \textbf{D}.
+\end{ass}\label{ass:2some}
+Let $\varepsilon_n$ be a non negative sequence satisfying 
+$$\varepsilon_n \leq \left(\sup_{x, y\in [0, 1]}f(x, y) \right)^{-1} \wedge 1$$ 
+for all $n\geq 1$. We have the following assumption on both $\varepsilon_n$ and $f$. 
+\begin{ass} \label{ass:logn}
+    $$n^{-2/3} \ll \varepsilon_n.$$
+    Furthermore assume that
+    $$\lim_{n\to \infty} \varepsilon_n = \varepsilon_{\infty}.$$
+    
+\end{ass}
+For $n \geq 1$, let $G_n$ be an inhomogeneous ERRG such that an edge is placed between vertices $i$ and $j$ with probability $\varepsilon_nf(i/n, j/n)$ for $1\leq i\leq j\leq n$ the choice being made independently for each such pair. Let $A_n$ be the adjacency matrix of $G_n$. $A_n$ is therefore a symmetric random matrix, such that, 
+$$A_n(i, j) \sim Ber(\varepsilon_nf(i/n, j/n)) \quad 1\leq i\leq j\leq n.$$
+Define $W_n = A_n - \mathbb{E}[A_n].$ We make the following definition about events of high probability.\\
+\begin{defn} \label{defn:highprob}
+    We define a sequence of events $E_n$ to occur with high probability if 
+$$\mathbb{P}[E_n^c] = O(e^{-(\ln n)^\eta})$$
+for some $\eta > 1$. For random variables $X_n$ and $Y_n$, we shall say $X_n = O_{hp}(Y_n)$ if there exists a constant $C > 0$, such that, 
+$[|X_n| \leq C|Y_n|]$ occurs with high probability. We say that, $X_n = o_{hp}(Y_n)$ if for all $\delta > 0$, $[|X_n| \leq \delta |Y_n|]$ with high probability. We observe that the constant $\eta$ in the last case, might depend on $\delta$.
+\end{defn}  
+Theorem 2.1 in \cite{20jsp} is true in our setting as well, and hence it appears as our first result. 
+\begin{thm}\label{thm:2.1}
+    Under assumptions 2.1 and 2.3, 
+    $$\lambda_j(A_n) = n\varepsilon_n\theta_i(1 + o_{hp}(1))$$ 
+    for all $j\in B_i$, $i\in[m]$.
+\end{thm}
+Define 
+$$e_i = \begin{bmatrix}
+    n^{-1/2}r_i(1/n) \\
+    n^{-1/2}r_i(2/n)\\
+    \dots \\
+    n^{-1/2}r_i(1)
+\end{bmatrix} \quad i\in [k].$$
+Our next result is about the fluctuation of the edge eigenvalues of $A_n$. 
+\begin{thm} \label{thm:main}
+    Under assumptions 2.1 and 2.3 and $\varepsilon_{\infty} = 0$, as $n \to \infty$, for $i\in B_j$, $j \in [m]$,
+    $$\lambda_i(A_n) = n\varepsilon_n\theta_j + \psi_{j} + \frac{n\varepsilon_n\theta_j}{\lambda_i(A_n)}\lambda_{i - k_{j - 1} + 1}(P^TZ_nP) + o_p(\sqrt{\varepsilon_n})$$
+    where $Z_n(p, q) = e_p^TW_ne_q$, $1\leq p\leq q\leq k_j$ and $\psi_j$ $P$ are deterministic quantities depending upon the block.    
+\end{thm}
+We observe that the entries of the matrix $Z$ after scaling converge jointly to a Gaussian law from the Lindeberg CLT, and therefore joint fluctuation of the edge eigenvalues can be easily obtained from theorem \ref{thm:main} using the continuous mapping theorem. \\
+
+For the case where $\varepsilon_{\infty} > 0$, we shall have to slightly strengthen the hypothesis to obtain a similar result as above. 
+\begin{thm}
+    Under assumptions 2.2 and 2.3 for $\varepsilon_{\infty} > 0$, as $n \to \infty$, for $i\in B_j$, $j \in [m]$,
+    $$\lambda_i(A_n) = n\varepsilon_n\theta_j  + \frac{n\varepsilon_n\theta_j}{\lambda_i(A_n)}\lambda_{i - k_{j - 1} + 1}(Z_n + D) + o_p(\sqrt{\varepsilon_n})$$
+    where $Z_n(p, q) = e_p^TW_ne_q$, $1\leq p\leq q\leq k_j$ and $D$ is a deterministic $k_j \times k_j$ matrix depending upon the block.    
+\end{thm}
+We now consider the eigenvectors of $A_n$ and try to obtain their fluctuation. Let $v$ be the eigenvector corresponding to $\lambda_i(A_n)$. Further we uniquely define an eigenvector by forcing $\|v\|= 1$ and $v_t> 0$ where $v_t$ is the first non zero coordinate of $v$. As previously, the following theorem has two cases depending on whether $\varepsilon_{\infty}$ is zero or positive. We only state the former with the understanding that the constant parameters of the limiting distribution might change in value depending on the assumption in force.
+
+\begin{thm}
+    Under assumptions 2.1 and 2.3, for $i\in B_j$, $j\in [m]$ and $v$ being the eigenvector corresponding to $\lambda_i(A_n)$ it follows that, 
+    $$\begin{bmatrix}
+        e_{k_{j - 1} + 1}^Tv \\
+        \dots\\
+        e_{k_{j - 1} + k_j}^Tv
+    \end{bmatrix} \Rightarrow D_{i - k_{j - 1} + 1, k_j}$$
+    where $D_{(s,  k)}$ is the law of the $s$th eigenvector of a $k \times k$ (possibly noncentered and with a covariance structure) normal matrix. 
+\end{thm}
+The centering and the covariance structure of the entries of the matrix is not hard to calculate and it is demonstrated in section \ref{sec:4.1} . A special case of the above theorem is when $k_j = 1$. The normal matrix then reduces to a scalar quantity, and the only eigenvector for a scalar is $1$. This is consistent with theorem 2.5 of \cite{20jsp}.
+
+Our last theorem establishes the weak limit of the inter group inner product for $\varepsilon_{\infty} = 0$ and $\varepsilon_{\infty} > 0$ , which serves as a generalization of theorem 2.6 of \cite{20jsp}.
+
+\begin{thm}
+For $j \in [m]$, $i \in B_j$, $A_nv = \lambda_i(A_n)v$, then if $\varepsilon_{\infty} > 0$, 
+    $$n\varepsilon^{1/2}_n [e_s^Tv \quad : \quad s \in B_j^c] \Rightarrow XD_{i - k_{j - 1} + 1,  k_j}$$
+    where $X$ is a $(T - k_j)\times k_j$ matrix with normal entries under a covariance structure. \\
+
+    If $\varepsilon_{\infty} = 0$, then there exists a deterministic matrix $D$ such that, 
+    $$n\varepsilon_n [e_s^Tv \quad : \quad s \in B_j^c] \Rightarrow DD_{i - k_{j - 1} + 1,  k_j}.$$
+\end{thm}
+All the random variables involved in the weak limit above have a certain covariance structure the computation of which will be demonstrated in section \ref{sec:4.1}.
+
+It is worthwhile to contrast the above result with theorem 2.6 of \cite{20jsp}. First of all the scaling is different in our result and it's attributed to the fact that the weak limit changes when the multiplicity increases. 
+\section{Spacing of Edge Eigenvalues} \label{sec:spacing}
+In this section, we establish some results on the spacing of the edge eigenvalues in the same block. In particular, we show that the spacing between consecutive eigenvalues in the same block is not arbitrarily small. Let $\mu = \lambda_i(A_n)$ and $\nu = \lambda_{i'}(A_n)$. For the sake of simplicity, assume that $i' = i + 1$, and both $i, i' \in B_{i_0}$, as it can be easily shown that the spacing between different blocks is arbitrarily large. We shall establish the stronger claim, 
+\begin{thm}\label{thm:spacing}
+    $(n\varepsilon_n)|\mu - \nu| \to \infty$ in probability.
+\end{thm}
+We have a series of lemmas that will be used for the proof. We start with the following lemma for deterministic matrices.
+\begin{lem}\label{lem:3.1}
+    Suppose $A_n$ is a matrix which can be partitioned as follows, 
+    $$A_n = \begin{bmatrix}
+        A_{n - 1} & X\\
+        X^T & a_{nn}
+    \end{bmatrix}.$$
+    Suppose that $u_i(A_{n-1})$ is the $i$th eigenvector of $A_{n-1}$ and also in its eigenbasis. Assume that $u_j(A_{n-1})^TX \ne 0$ for all $j$. We then have, for $i \in [n]$, 
+    $$a_{nn} - \lambda_i(A_n) = \sum^{n - 1}_{j = 1}\frac{|u_j(A_{n - 1})^TX|^2}{\lambda_j(A_{n -1}) - \lambda_i(A_n)}.$$
+\end{lem}
+\begin{proof}
+    We observe that diagonalising $A_{n - 1}$ does not change either side of the above equation, and hence, we can assume that $A_{n - 1} = Diag(\lambda_1(A_{n - 1}), \dots, \lambda_{n - 1}(A_{n - 1}))$ with $u_i(A_{n - 1}) = e_i$, the canonical basis vector. It therefore follows that for $\lambda \ne \lambda_j(A_{n - 1})$, 
+    $$|A_n - \lambda I| = \prod_{j = 1}^{n - 1}(\lambda_j(A_{n - 1}) - \lambda)\left(a_{nn} - \lambda -  \sum^{n - 1}_{i = 1}\frac{|u_j(A_{n - 1})^TX|^2}{\lambda_j(A_{n -1}) - \lambda}\right).$$
+    Since from the hypothesis, $u_j(A_{n-1})^TX \ne 0$ for every $j$, the above equation does not vanish $\lambda = \lambda_j(A_{n - 1})$ for any $j$. Letting $\lambda = \lambda_i(A_n)$ completes the proof. 
+\end{proof}
+We observe that $A_{n-1}$ is independent of $X$ by construction. The next four lemmas show that the hypothesis $u_j(A_{n-1})^TX \ne 0$ holds with high probability for $j\in B_{i_0}$. 
+\begin{lem}\label{lem:3.2}
+    $\|X\| = O_{hp}(\sqrt{n\varepsilon_n})$.
+\end{lem}
+\begin{proof}
+    We observe that $\|X\|^2$ is just the sum of independent Bernoulli random variables with different means. Moreover as $n \to \infty$, 
+    $$\mathbb{E}[\|X\|^2] = n\varepsilon_n\frac{1}{n}\left(\sum_{i = 1}^nf(i/n, 1) \right) \sim n\varepsilon_n \int_0^1f(x, 1)dx.$$
+    Therefore, using the Chernoff bound, it follows that, 
+    $$\mathbb{P}[\|X\|^2 \geq 3\mathbb{E}[\|X\|^2]/2 ] \vee \mathbb{P}[\|X\|^2 \leq \mathbb{E}[\|X\|^2]/2 ] \leq e^{-c\mathbb{E}[\|X\|^2]}.$$
+    Hence, it follows that $\|X\|^2 = O_{hp}(n\varepsilon_n)$ as required. The above also shows that $\|X\|$ is bounded away from zero with high probability. The notion of high probability is the same here as in Definition \ref{defn:highprob} owing to Assumption \ref{ass:logn}.
+\end{proof}
+The next step is to consider the deterministic projections of $X$ along the directions of $e_j$. 
+\begin{lem}\label{lem:3.3}
+    We have $\mathbb{E}\left[\frac{e_j^TX}{\sqrt{n}\varepsilon_n}\right] = O(1)$ and $\mathbb{V}\left[\frac{e_j^TX}{\sqrt{n}\varepsilon_n}\right] = o(1)$.
+\end{lem}
+\begin{proof}
+    Clearly, 
+    $$\frac{e_i^T\mathbb{E}[X]}{\sqrt{n}\varepsilon_n} = \frac{1}{n}\sum_{j = 1}^nr_i(j/n)\sum_{l = 1}^k\theta_lr_l(j/n)r_l(1) \to \theta_ir_i(1).$$
+    Furthermore, the variance condition can be established upon observing that, 
+    $$\frac{(e_i^TX)^2}{n} = \frac{1}{n^2}\sum_{j = 1}^n(r_i(j/n))^2X_j^2 + \frac{1}{n^2}\sum_{l \ne j}r_i(j/n)r_i(l/n) X_lX_j. $$
+    Upon taking expectations, it easily follows that, $$\mathbb{V}\left[\frac{e_j^TX}{\sqrt{n}\varepsilon_n}\right]  \sim \mathbb{E}\left[\frac{(e_i^TX)^2}{n\varepsilon_n^2}\right] - \theta_i^2r_i^2(1)  = O((n\varepsilon_n)^{-1} + n^{-1}).$$
+\end{proof}
+Chebyshev's inequality along with the above observation, shows that $\frac{e_i^TX}{\sqrt{n}\varepsilon_n }$ is concentrated tightly around $\theta_ir_i(1)$. The following lemma is just a slight modification of Theorem 2.5 in \cite{20jsp}, which shows that $u_j(A_{n - 1})$ aligns with some of the $e_i's$.
+\begin{lem}\label{lem:3.4}
+    Fix a $j\in B_{i_0}$. Then, 
+    $$(u_j(A_n)^Te_{i_1})^2 + \dots + (u_j(A_n)^Te_{i_{|B_{i_0}|}})^2 = 1 + O_p((n\varepsilon_n)^{-1}).$$
+\end{lem}
+\begin{proof}
+    The proof follows from theorem 2.5 in \cite{20jsp}.
+    
+\end{proof}
+Finally we show that $(u_j(A_{n - 1})^TX)^2$ is arbitrarily large. 
+\begin{lem}\label{lem:3.5}
+    $(u_i(A_{n - 1})^TX)^2 = O_p(n\varepsilon_n^2).$ In fact, $(n\varepsilon_n^2)^{-1}(u_i(A_{n - 1})^TX)^2$ has a non degenerate weak limit.
+\end{lem}
+\begin{proof}
+    Without loss of generality, let us assume that $|B_{i_0}| = 2$. For brevity, let $v = u_j(A_{n - 1})$. Let $P$ denote the projection matrix onto $Sp(e_i)$. We write, 
+    $$v^TX = v^TPX + v^T(I - P)X.$$
+    Letting $Q = vv^T$, we have $\|v^T(I - P)X\|^2 = \|Q(I - P)X\|^2 \leq \|Q(I - P)\|^2 \|X\|^2$. Also, $1 = \|v\|^2 = \|QP\|^2 + \|Q(I - P)\|^2$. From the above observation it follows that $\|QP\|^2 = 1 + O_p((n\varepsilon)^{-1})$ and therefore, $\|Q(I - P)\|^2 = O_p((n\varepsilon)^{-1})$. Finally using $\|X\|^2 = O_{hp}(n\varepsilon_n)$, it follows that $\|Q(I - P)\|^2 \|X\|^2$ is stochastically tight. Now, from the pigeonhole principle in view of Lemma \ref{lem:3.4}, it follows that 
+    $$\mathbb{P}\left[\bigcup_{i\in B_{i_0}}|v^Te_i|^2 >0.5\right] \to 1.$$
+    Indeed on the above event, whose probability goes to 1, it follows that $\|v^TPX\|^2 \geq \|e_i^TX\|^2/2$ for some $i\in B_{i_0}$, and therefore, from Lemma \ref{lem:3.3}, that $\|e_i^TX\|^2 = O_{p}(n\varepsilon_n^2)$ for all $i \in B_{i_0}$, the result follows.
+\end{proof}
+The above lemma is crucial to our proof since it guarantees that $(n\varepsilon_n^2)^{-1}(u_i(A_{n - 1})^TX))^2$ is bounded away from zero with positive probability. Using the notations introduced in the previous lemma we further observe that $v^TPX = \sum_{j \in B_{i_0}}(e_j^Tv)(e_j^TX) + O_p((n\varepsilon_n)^{-1})$. However, from a continuous approximation to the entries in $V(\mu)$ and observing that $e_i^Tv$ are just the entries of the vector $u$ introduced in Lemma 5.3 of \cite{20jsp}, the claim easily follows since, upon appropriate centering and scaling the entries of $V(\mu)$ are approximately continuously distributed and the event where at least one of the eigenvectors of $V(\mu)$ is orthogonal to $1$ has low probability. 
+
+%In fact, $\mathbb{P}[(n\varepsilon_n^2)^{-1}(u_i(A_{n - 1})^TX))^2 > 2/3] \to 1$. We shall now prove Theorem \ref{thm:spacing}.
+
+
+\begin{proof}[Proof of Theorem \ref{thm:spacing}]
+   Call $i$ to be the index in $B_{i_0}$ corresponding to the largest eigenvalue and let $B_{i_0 - 1}$ be the block immediately prior to $B_{i_0}$, which might be empty. Let the last index of $B_{i_0 - 1}$ be $k$, which we set to $0$, if the latter is empty. Clearly $k = i - 1$. From the Cauchy interlacing law, it follows that, 
+$$\lambda_i(A_n) - \lambda_{i + 1}(A_n) \geq \lambda_i(A_n) - \lambda_{i}(A_{n - 1}).$$
+Hence, it suffices to show that the latter is unbounded when multiplied with $n\varepsilon_n$. From Lemma \ref{lem:3.1}, it follows that, 
+$$a_{nn} - \lambda_i(A_n) = \sum^{n - 1}_{j = 1}\frac{|u_j(A_{n - 1})^TX|^2}{\lambda_j(A_{n -1}) - \lambda_i(A_n)} = \sum_{j \in B_{i_0 - 1}}\frac{|u_j(A_{n - 1})^TX|^2}{\lambda_j(A_{n -1}) - \lambda_i(A_n)} + \sum^{n - 1}_{j = k + 1}\frac{|u_j(A_{n - 1})^TX|^2}{\lambda_j(A_{n -1}) - \lambda_i(A_n)}\coloneqq M_1 + M_2.$$
+Upon dividing the above equation by $(n\varepsilon_n)(n\varepsilon_n^2)$, it follows that $(n^2\varepsilon_n^3)^{-1}(M_1 + M_2) = o_{hp}(1) $. Consider $(n^2\varepsilon_n^3)^{- 1}M_1$. We shall show that this term is $o_{hp}(1)$ by showing that each of its summands is $o_{hp}(1)$. Assume the sum to be non empty as the claim is vacuous then. Indeed, for $j\in B_{i_0 - 1}$
+$$\frac{|u_j(A_{n - 1})^TX|^2/(n\varepsilon_n^2)}{\lambda_j(A_{n -1}) - \lambda_i(A_n)}  = \frac{|u_j(A_{n - 1})^TX|^2  / (n^2\varepsilon_n^3)}{\theta_j - \theta_i + o_{hp}(1)} = o_{hp}(1)$$
+following Lemma \ref{lem:3.5}. Therefore, our first claim is true and we have $(n^2\varepsilon_n^3)^{- 1}M_1 = o_{hp}(1)$. We now observe again, from the Cauchy interlacing law, that all the summands in $M_2$ are negative. Hence, each of its summands must individually go to $0$ in probability. Thus,
+$$ \frac{|u_i(A_{n - 1})^TX|^2/(n\varepsilon_n^2)}{(n\varepsilon_n)(\lambda_i(A_{n -1}) - \lambda_i(A_n))} \to 0$$
+in probability, and since $(n\varepsilon_n^2)^{-1}(u_i(A_{n - 1})^TX))^2$ is bounded away from $0$ in probability, it follows that, $(n\varepsilon_n)(\lambda_i(A_{n -1}) - \lambda_i(A_n)) \to \infty$ in probability. Thus, we have established the result for $(n\varepsilon_n)(\lambda_i(A_n) - \lambda_{i + 1}(A_n))$. To show it for $(n\varepsilon_n)(\lambda_{i + 1}(A_n) - \lambda_{i + 2}(A_n))$, we shall use the following inductive argument. We split the sum into $M_1 + M_2$ again and observe that $(n^2\varepsilon_n^3)^{ - 1}M_1 = o_{p}(1)$ as before, however, the first summand in $M_2$ is positive, and thus, our previous argument fails here. We thereby proceed as follows in an inductive manner. Fix $L > 0$. We already have $\mathbb{P}[(n\varepsilon_n)(\lambda_i(A_{n - 1}) - \lambda_{i + 1}(A_{n - 1})) > L] \to 1$. Let $E$ be the event where $(n\varepsilon_n)(\lambda_i(A_{n - 1}) - \lambda_{i + 1}(A_{n - 1})) > L$. On $E$, at least one of $(n\varepsilon_n)(\lambda_i(A_{n - 1}) - \lambda_{i + 1}(A_n)) > L/2$ and $(n\varepsilon_n)(\lambda_{i + 1}(A_n) - \lambda_{i + 1}(A_{n - 1})) > L/2$ must hold. Call these events $E_1$ and $E_2$. On $E_1$, dividing both sides of Lemma \ref{lem:3.1} by $(n\varepsilon_n)$, it follows that 
+$$\frac{|u_{i + 1}(A_{n - 1})^TX|^2}{2/L|u_i(A_{n - 1})^TX|^2 + (n\varepsilon_n)^{-1}\lambda_{i + 1}(A_n) - (n\varepsilon_n)^{-1}a_{nn}} \leq (n\varepsilon_n)(\lambda_{i + 1}(A_n) - \lambda_{i + 1}(A_{n - 1})).$$
+Using Lemma \ref{lem:3.5}, it follows that $(n\varepsilon_n)(\lambda_{i + 1}(A_n) - \lambda_{i + 1}(A_{n - 1})) > CL$ on $E_1$ for some $C$ and large $n$ after conditioning on appropriate high probability events. Hence, it follows that $(n\varepsilon_n)(\lambda_{i + 1}(A_n) - \lambda_{i + 1}(A_{n - 1})) \to \infty$ in probability. Using the Cauchy interlacing law, the conclusion follows for $i + 1$. The same argument may be extended to finitely many indices to complete the proof. 
+\iffalse
+\begin{obs}
+    For $i \ne j$, $i, j\in B_{i_0}$, we have, 
+    $$\sum_{k = 1}^{n - 1} \frac{|u_k(A_{n - 1})^TX|^2}{(\lambda_k(A_{n -1}) - \lambda_i(A_n))(\lambda_k(A_{n -1}) - \lambda_j(A_n))} = 1$$
+    if $\lambda_i(A_n) \ne \lambda_j(A_n)$.
+\end{obs}
+\begin{proof}
+    Writing $\lambda_i(A_n) - \lambda_j(A_n) = (a_{nn} - \lambda_j(A_n)) - (a_{nn} - \lambda_i(A_n))$ and using Lemma \ref{lem:3.1} followed by some algebra completes the proof.
+\end{proof}
+From the previous arguments, we already know that $(n\varepsilon_n)(\lambda_i(A_n) - \lambda_{i + 1}(A_n)) \to \infty$ in probability, and therefore, $\mathbb{P}[\lambda_i(A_n) - \lambda_{i + 1}(A_n) = 0] \to 0$. We make a further observation about the interlace gaps being stochastically tight.
+\begin{obs}
+    For $j\in B_{i_0}$, $\lambda_j(A_{n}) - \lambda_j(A_{n - 1}) = O_p(1)$.
+\end{obs}
+\begin{proof}
+    First consider $j = i$, the largest eigenvalue index in $B_{i_0}$. We consider the notation $M_1 + M_2$ as previously. Then, it follows that 
+    $$ \lambda_j(A_n) - a_{nn} = -M_1 + \sum^{n - 1}_{k = i}\frac{|u_k(A_{n - 1})^TX|^2}{\lambda_j(A_{n}) - \lambda_k(A_{n - 1})} .$$
+    It is easy to see that $M_1$ is $O_p(1)$ as it has only finitely many terms each of which are $O_p(1)$. Moreover, as $u_j(A_{n - 1})$ form an eigenbasis of $A_{n - 1}$, it follows that, 
+    $$\lambda_j(A_n) - a_{nn} + M_1 \leq \frac{\|X\|^2}{\lambda_j(A_n) - \lambda_j(A_{n - 1})}.$$
+    We can divide by $\lambda_i(A_n) - \lambda_i(A_{n - 1})$ owing to the arguments in Lemma \ref{lem:3.1}. Using $\|X\|^2 = O_{hp}(n\varepsilon_n)$ the result follows for $j = i$. For $j \geq i + 1$, we observe similarly, that the first few terms in $M_2$ are negative, and hence previous inequality holds strictly, 
+    $$\lambda_j(A_n) - a_{nn} + M_1 < \frac{\|X\|^2}{\lambda_j(A_n) - \lambda_j(A_{n - 1})}$$
+    and then we argue as before.
+\end{proof}
+Letting $j = i + 1$, the next step is to show that $(n\varepsilon_n)( \lambda_i(A_{n - 1}) - \lambda_j(A_n)) \to \infty$ in probability. We shall split 
+
+\begin{align*}
+    &\sum_{k = 1}^{n - 1} \frac{|u_k(A_{n - 1})^TX|^2}{(\lambda_k(A_{n -1}) - \lambda_i(A_n))(\lambda_k(A_{n -1}) - \lambda_j(A_n))}\\ &= \sum_{k \in B_{i_0 - 1}} \frac{|u_k(A_{n - 1})^TX|^2}{(\lambda_k(A_{n -1}) - \lambda_i(A_n))(\lambda_k(A_{n -1}) - \lambda_j(A_n))} + \sum_{k \geq i} \frac{|u_k(A_{n - 1})^TX|^2}{(\lambda_k(A_{n -1}) - \lambda_i(A_n))(\lambda_k(A_{n -1}) - \lambda_j(A_n))} \\
+    &\coloneqq M_1' + M_2'
+\end{align*}
+. Therefore, 
+\begin{align*} 1 &= M_1' + \frac{|u_i(A_{n - 1})^TX|^2}{(\lambda_i(A_{n -1}) - \lambda_i(A_n))(\lambda_i(A_{n -1}) - \lambda_j(A_n))} + M_2' - \frac{|u_i(A_{n - 1})^TX|^2}{(\lambda_i(A_{n -1}) - \lambda_i(A_n))(\lambda_i(A_{n -1}) - \lambda_j(A_n))}\\
+&\leq M_1' + \frac{|u_i(A_{n - 1})^TX|^2}{(\lambda_i(A_{n -1}) - \lambda_i(A_n))(\lambda_i(A_{n -1}) - \lambda_j(A_n))} + \frac{\|X\|^2}{(\lambda_i(A_n) - \lambda_i(A_{n - 1}))(\lambda_j(A_{n}) - \lambda_j(A_{n - 1}))}.
+\end{align*}
+From the previous arguments it is evident that $M_1' = O_p(n^{-1})$. Multiply the last inequality by $n\varepsilon_n$ and divide by $\frac{\|X\|^2}{(\lambda_i(A_{n}) - \lambda_i(A_{n - 1}))(\lambda_i(A_{n -1}) - \lambda_j(A_n))}$ to obtain,  
+$$(\lambda_i(A_{n}) - \lambda_i(A_{n - 1}))(\lambda_i(A_{n -1}) - \lambda_j(A_n)) \frac{n\varepsilon_n}{\|X\|^2} \leq O_p(n^{-1}) - \frac{n\varepsilon_n |u_i(A_{n - 1})^TX|^2}{\|X\|^2} + \frac{n\varepsilon_n(\lambda_i(A_{n -1}) - \lambda_j(A_n))}{(\lambda_j(A_{n}) - \lambda_j(A_{n - 1}))}.$$
+Now, using Lemma \ref{lem:3.5} and Lemma \ref{lem:3.2} we have, 
+$${n\varepsilon_n(\lambda_i(A_{n -1}) - \lambda_j(A_n))} \geq O_p(n^{-1}) + n\varepsilon_n^2 ()$$
+\fi
+\end{proof}
+We have a further observation that will be useful later, about the interlace gaps, and hence the eigenvalue gaps being stochastically tight.
+\begin{lem}\label{lem:3.6}
+    For $j\in B_{i_0}$, $\lambda_j(A_{n}) - \lambda_j(A_{n - 1}) = O_p(1)$.
+\end{lem}
+\begin{proof}
+    First consider $j = i$, the largest eigenvalue index in $B_{i_0}$. We consider the notation $M_1 + M_2$ as previously. Then, it follows that 
+    $$ \lambda_j(A_n) - a_{nn} = -M_1 + \sum^{n - 1}_{k = i}\frac{|u_k(A_{n - 1})^TX|^2}{\lambda_j(A_{n}) - \lambda_k(A_{n - 1})} .$$
+    It is easy to see that $M_1$ is $O_p(1)$ as it has only finitely many terms each of which are $O_p(1)$. Moreover, as $u_j(A_{n - 1})$ form an eigenbasis of $A_{n - 1}$, it follows that, 
+    $$\lambda_j(A_n) - a_{nn} + M_1 \leq \frac{\|X\|^2}{\lambda_j(A_n) - \lambda_j(A_{n - 1})}.$$
+    We can divide by $\lambda_i(A_n) - \lambda_i(A_{n - 1})$ owing to the arguments in Lemma \ref{lem:3.1}. Using $\|X\|^2 = O_{hp}(n\varepsilon_n)$ the result follows for $j = i$. For $j \geq i + 1$, we observe similarly, that the first few terms in $M_2$ are negative, and hence previous inequality holds strictly, 
+    $$\lambda_j(A_n) - a_{nn} + M_1 < \frac{\|X\|^2}{\lambda_j(A_n) - \lambda_j(A_{n - 1})}$$
+    and then we argue as before.
+\end{proof}
+
+\section{Proof of Main Results}\label{sec:proof}
+We first proof Theorem \ref{thm:2.1}, following closely the arguments in \cite{20jsp}.
+\begin{proof}[Proof of Theorem \ref{thm:2.1}]
+    Lemma 4.1 in \cite{20jsp} shows that $\|W_n\| = O_{hp}((n\varepsilon_n)^{1/2}$. Thus, given any $i\in [T]$, we have, 
+    $$|\lambda_i(A_n) - \lambda_i(\mathbb{E}[A_n])| \leq \|W_n\| = O_{hp}((n\varepsilon_n)^{1/2}).$$
+    Since 
+    $$\mathbb{E}[A_n] = n\varepsilon_n \sum_{l = 1}^T\theta_le_le_l^T,$$
+    We have $(n\varepsilon_n)^{-1}(\lambda_i(\mathbb{E}[A_n])) = \theta_i + O(1/n)$ under Assumption \ref{ass:2.1}. Hence, it follows that, 
+    $$\lambda_i(A_n) = n\varepsilon_n\theta_i(1 + O_{hp}((n\varepsilon_n)^{-1/2} + n^{-1})).$$
+    This completes the proof.
+\end{proof}
+
+
+We hereby prove some lemmas towards proving Theorem \ref{thm:main} here. Let us fix $i_0\in [m]$, and consider $B_{i_0}$. Consider an $i\in B_{i_0}$ and let $\mu = \lambda_i(A_n)$. We shall fix this $i$ for now. Define $V(\mu)_{ij} = n\varepsilon_n\sqrt{\theta_i\theta_j} e_i^T\left(I - \frac{W}{\mu}\right)^{-1}e_j$ on the event where $\|W \| < \mu$ which happens with high probability and the zero matrix if $\|W \| \geq \mu$. For the subsequent arguments we shall fix $\mu$. We define ${((Y_n))}_{ij} = n\varepsilon_n \sqrt{\theta_i\theta_j} e_i^TW^ne_j$. Our first step here is exactly the same as lemma 5.2 in \cite{20jsp}.
+\begin{lem} \label{lem:4.1}
+    $\mu$ is an eigenvalue of $V(\mu)$ with high probability.
+\end{lem}
+\begin{proof}
+    Consider the event that $\|W_n\| < \mu$. The following arguments are based on this event, which happens with high probability. \\
+
+    Let $v$ be an eigenvector of $A_n$, with norm 1, corresponding to $\mu$. Then, 
+    $$\mu v = A_nv = W_nv + n\varepsilon_n\sum_{l = 1}^k\theta_l(e_l^Tv)e_l.$$
+    Since $\mu > \|W_n\|$, $\mu I - W_n$ is invertible and hence, 
+    $$v = n\varepsilon_n \sum_{l = 1}^k\theta_l(e_l^Tv)(\mu I - W_n)^{-1}e_l.$$
+    Fixing $j\in \{1, \dots, k\}$ and premultiplying the above by $\sqrt{\theta_j}\mu e_j^T$ yields 
+    $$\mu\sqrt{\theta_j}\mu (e_j^Tv) = n\varepsilon_n \sum_{l = 1}^k\sqrt{\theta_j}\theta_l(e_l^Tv)e_j^T\left(I - \frac{W_n}{\mu} \right)^{-1}e_l = \sum^k_{l = 1}V(\mu)_{jl}\sqrt{\theta_l}(e_l^Tv).$$
+    As the above holds for all $1 \leq j\leq k$, this means that if 
+    $$u = [\sqrt{\theta_1}(e_1^Tv), \dots, \sqrt{\theta_k}(e_k^Tv)]^T,$$
+    then, 
+    $V(\mu)u = \mu u.$
+    In order to complete the proof, it suffices to show that $u$ is a non-null vector with high probability. We observe, 
+    $$\mu = v^TW_nv + n\varepsilon_n \|u\|^2.$$
+    Dividing both sides by $n\varepsilon_n$ we have, 
+    $$\|u\|^2 = \theta_i + o_{hp}(1)$$
+    and thus, $u$ is a non null vector with high probability.
+\end{proof}
+The next step shows that $\lambda_i(V(\mu))$ can be approximated by a matrix of fixed order. 
+\begin{lem}\label{lem:4.2}
+    It holds that 
+    $$\lambda_i(V(\mu)) = \lambda_i\left(Y_0 + \mu^{-1}Y_1 + \mu^{-2}Y_2 + \mu^{-3}Y_3 \right) + O_{hp}((n\varepsilon_n)^{-1}).$$
+\end{lem}
+\begin{proof}
+    From the definition of $V(\mu)$ on the event where $\|W_n\| < \mu$, it is immediate that, 
+    $$V(\mu) = \sum_{l = 0}^{\infty} \mu^{-n}Y_n.$$
+    It is enough to show that 
+    $$\left\|\sum^{\infty}_{l = 4}\mu^{-n}Y_n \right\| = O_p((n\varepsilon_n)^{-1}).$$
+    Clearly, 
+    $$\sum_{l = 4}^{\infty}|\mu|^{-n}\|Y_n\| = O_{hp}((n\varepsilon_n)^{-1})$$
+    using the fact that $\|W_n\| = O_{hp}((n\varepsilon_n)^{1/2})$ and Theorem \ref{thm:2.1}.
+\end{proof}
+Lemma \ref{lem:4.1} shows that $\mu$ is an eigenvalue of $V(\mu)$ with high probability. Suppose $\mu = \lambda_{s_i}(V(\mu))$. The next lemma shows that $s_i \in B_{i_0}$ with high probability.
+\begin{lem}
+    $s_i \in B_{i_0}$ with high probability. \label{obs:block}
+\end{lem}
+\begin{proof}
+    Consider the event $E_n$ where $s_i$ is not an element of $B_{i_0}$. Since $s_i$ has a finite support, it follows from lemma \ref{lem:4.2} and a simple union bound that 
+    \begin{equation}
+    \mu = \lambda_{s_i}(V(\mu)) = \lambda_{s_i}\left(Y_0 + \mu^{-1}Y_1 + \mu^{-2}Y_2 + \mu^{-3}Y_3 \right) + O_{hp}((n\varepsilon_n)^{-1}). \label{eq:bp1}
+    \end{equation}
+    Since $\left\| \mu^{-1}Y_1 + \mu^{-2}Y_2 + \mu^{-3}Y_3  \right\| = O_p(1)$ it follows upon division by $n\varepsilon_n$ that 
+    \begin{equation}
+    (n\varepsilon_n)^{-1}\left( Y_0 + \mu^{-1}Y_1 + \mu^{-2}Y_2 + \mu^{-3}Y_3 \right) \to Diag(\theta_1, \dots, \theta_T) \quad a.s.\label{eq:bp2}
+    \end{equation}
+    Dividing both sides of \ref{eq:bp1} by $n\varepsilon_n$, it also follows that, 
+    \begin{equation}
+        (n\varepsilon_n)^{-1}\lambda_{s_i}\left(Y_0 + \mu^{-1}Y_1 + \mu^{-2}Y_2 + \mu^{-3}Y_3  \right) \to \theta_{i_0} \quad w.h.p. \label{eq:bp3}
+    \end{equation}
+    Let the above event be called $E_n'$. We have, 
+    $$\mathbb{P}[E_n] = \mathbb{P}[E_n \cap E_n'] + O(e^{-(\ln{n})^\eta}).$$
+    However, for sufficiently large $n$, $E_n \cap E_n'$ is empty owing to \ref{eq:bp2} and \ref{eq:bp3}. Hence it follows that $\mathbb{P}[E_n] = O(e^{-(\ln{n})^\eta})$.
+\end{proof}
+The next step is to show that $i \mapsto s_i$ is a one-one map. 
+\begin{lem}
+    If $i\ne j$, then $s_i \ne s_j$ with probability going to 1.
+\end{lem}
+\begin{proof}
+    If $i$ and $j$ are in different blocks, then the above lemma shows that $s_i \ne s_j$. Hence, we assume that $i \ne j$, and $i, j \in B_{i_0}$ and let $\mu = \lambda_i(A_n)$ and $\nu = \lambda_{j}(A_n)$. Consider the event where $s_i = s_{j}$. On this event, 
+\begin{equation}
+    |\mu - \nu| = \lambda_{s_i}(U(\mu)) - \lambda_{s_{i}}(U(\nu)) + O_{hp}\left( (n\varepsilon_n)^{-1} \right),\label{eqn:imp}
+\end{equation}
+where 
+$$U(\mu) = Y_0 + \mu^{-1}Y_1 + \mu^{-2}Y_2 + \mu^{-3}Y_3 .$$
+It follows that, 
+$$|\lambda_k(U(\mu)) - \lambda_k(U(\nu))| \leq \|U(\mu) - U(\nu)\| = \left\| \frac{Y_1}{\mu} - \frac{Y_1}{\nu}\right\| + O_{hp}\left(\frac{|\mu - \nu|}{n\varepsilon_n} \right) = |\mu - \nu| O_{hp}\left( \frac{1}{n\varepsilon_n} + \frac{\|Y_1\|}{(n\varepsilon_n)^2}\right).$$
+Hence, on the event where $s_i = s_j$ it follows from the above and equation \ref{eqn:imp}, that, 
+\begin{equation}\label{eqn:4.5}
+    |\mu - \nu| = |\mu - \nu|O_{hp}\left( \frac{1}{n\varepsilon_n} + \frac{\|Y_1\|}{(n\varepsilon_n)^2}\right) + O_{hp}\left( (n\varepsilon_n)^{-1} \right)
+\end{equation}
+Dividing both sides of \ref{eqn:4.5} by $|\mu - \nu|$ (which is possible since $|\mu - \nu| \gg (n\varepsilon_n)^{-1}$) we get, 
+\begin{equation}
+    1 =  O_{hp}\left( \frac{1}{n\varepsilon_n} + \frac{\|Y_1\|}{(n\varepsilon_n)^2}\right) + O_{hp}\left( ((n\varepsilon_n)|\mu - \nu|)^{-1} \right).
+\end{equation}
+Using Theorem \ref{thm:spacing}, we conclude that the above event becomes empty for large enough $n$, and thus, $\mathbb{P}[s_i = s_j] \to 0$. Thus, $i\mapsto s_i$ is one-one with probability going to 1. \end{proof}
+It is easy to observe from \ref{eq:bp1} that $s_i$ must be an increasing function of $i$, and since its range is finite, $s_i = i$ with probability going to 1. To make this precise, we observe, 
+$$\mu - \nu = \lambda_{s_i}(U(\mu)) -  \lambda_{s_j}(U(\mu)) +  \lambda_{s_j}(U(\mu))- \lambda_{s_j}(U(\nu)) + O_{hp}((n\varepsilon_n)^{-1}).$$
+Dividing both sides by $(\mu - \nu)$ the claim follows easily from Theorem \ref{thm:spacing} and the argument in the last lemma. \\
+We can now replace $\lambda_i(V(\mu))$ by $\mu$. The next step here, is to replace $Y_i$ by its mean for $i > 1$. 
+\begin{lem}
+$$\mu = \lambda_i\left(Y_0 + \mu^{-1}Y_1 + \mu^{-2}\mathbb{E}[Y_2] + \mu^{-3}\mathbb{E}[Y_3] \right) + O_{hp}(n^{-1/2}(n\varepsilon_n)^{-1/4})$$
+\end{lem}
+\begin{proof}
+    Lemma 4.3 from \cite{20jsp} shows that, for $k = 2, 3$,
+    $$\mathbb{P}[|e_i^TW^ke_j - \mathbb{E}[e_i^TW^ke_j]| > n^{(k - 1)/2}\varepsilon_n^{k/2} (\ln n)^{k\xi/4} ] = O(e^{-(\ln n)^{\eta}})$$
+    for some $\xi$ as in Assumption \ref{ass:logn} and some $\eta$. It therefore follows, that, for $k = 2, 3$
+    $$\mu^{-k} \|Y_k - \mathbb{E}[Y_k]\| \leq n^{-1/2} \mu^{-k}(n\varepsilon_n)^{k/2} (\ln n)^{k\xi/4} \quad w.h.p. $$
+    Using Theorem \ref{thm:2.1} and Assumption \ref{ass:logn}, the result follows.
+\end{proof}
+The following step shows that it is enough to consider a submatrix of the matrix expansion.
+\begin{lem}\label{lem:4.6}
+    Call $X(\mu) = Y_0 + \mu^{-1}Y_1 + \mu^{-2}\mathbb{E}[Y_2] + \mu^{-3}\mathbb{E}[Y_3]$. Define $X_1(\mu)$ as the $B_{i_0} \times B_{i_0}$ submatrix of $X(\mu)$. Then it holds that, 
+    $$\lambda_i(X(\mu)) = \lambda_i(X_1(\mu)) + O_{hp}\left(n^{-1/2}(n\varepsilon)^{-1/4}\right)$$
+\end{lem}
+\begin{proof}
+    Without loss of generality, let us assume that $i_0 = 1$. Partition $X(\mu) - \lambda_i(X(\mu))I$ as follows, 
+    \begin{equation}
+    X(\mu) - \lambda_i(X(\mu))I =
+    \begin{bmatrix}
+        X_1(\mu) - \lambda_i(X(\mu))I & G\\
+        G^T & W - \lambda_i(X(\mu))I 
+    \end{bmatrix}. \label{eqn:part}
+    \end{equation}
+    Since $W = X(\mu)_{B_{i_0}^c\times B_{i_0}^c}$, it follows that, 
+    $$(n\varepsilon_n)^{-1} (W - \lambda_i(X(\mu))I) \to Diag(\theta_{k_1 + 1} -\theta_1, \dots, \theta_T - \theta_1) \quad w.h.p.$$
+    The limiting matrix is invertible and thus, there is $\delta > 0$ such that for large enough $n$, $(n\varepsilon_n)^{-1} \|(W - \lambda_i(X(\mu))I) \| \geq \delta$ with high probability. Hence, it follows that $(W - \lambda_i(X(\mu))I)$ is invertible with high probability. We premultiply \ref{eqn:part} with 
+    $$\begin{bmatrix}
+        I & -G (W - \lambda_i(X(\mu))I)^{-1} \\
+        O & I
+    \end{bmatrix}
+    $$
+    to obtain, 
+    $$\begin{bmatrix}
+        X_1(\mu) - \lambda_i(X(\mu))I - G(W - \lambda_i(X(\mu))I)^{-1}G^T & O \\ 
+        G^T & W - \lambda_i(X(\mu))I
+    \end{bmatrix}.$$
+    Since, $X(\mu) - \lambda_i(X(\mu))I$ is singular, it follows that $X_1(\mu) - \lambda_i(X(\mu))I - G(W - \lambda_i(X(\mu))I)^{-1}G^T$ is singular, and hence, $\lambda_i(X(\mu))$ is an eigenvalue of $X_1(\mu) - G(W - \lambda_i(X(\mu))I)^{-1}G^T$. Now, 
+    \begin{equation}
+        \|G(W - \lambda_i(X(\mu))I)^{-1}G^T\| \leq (n\varepsilon_n\delta)^{-1} \|GG^T\| \quad w.h.p.
+    \end{equation}
+    Observing that $\|GG^T\| = O_{p}(\varepsilon_n)$ completes the proof. 
+\end{proof}
+The next lemma in this section shows that the higher order terms can be made deterministic and the third degree term is negligible.
+\begin{lem}
+    It holds that, 
+    \begin{equation}\label{eqn:det}
+        \mu = \lambda_i\left(Y_0 + \mu^{-1}Y_1 + (n\varepsilon_n\theta_i)^{-2}\mathbb{E}[Y_2]  \right) + O_{hp}((n\varepsilon_n)^{-1/2})
+    \end{equation}
+    
+\end{lem}
+\begin{proof}
+    Lemma 4.2 in \cite{20jsp} shows that, 
+    $$\|\mathbb{E}[Y_3]\| = O((n\varepsilon_n)^{5/2})$$
+    and therefore, $\mu^{-3}\|\mathbb{E}[Y_n]\| = O_{hp}((n\varepsilon_n)^{-1/2}$. Again, 
+    $$\|\mathbb{E}[Y_2]\|\left|\frac{1}{\mu^2} - \frac{1}{(n\varepsilon_n\theta_i)^2}  \right| = (n\varepsilon_n\theta_i)^{-2}\|\mathbb{E}[Y_2]\|\|\left|\frac{(n\varepsilon_n\theta_i)^2}{\mu^2} - 1 \right| = O_{hp}(n^{-1} + (n\varepsilon_n)^{-1/2}).$$
+
+where the last equality follows from Theorem \ref{thm:2.1}, which therefore concludes the proof.
+\end{proof}
+We now investigate the deterministic terms in \ref{eqn:det}. 
+\begin{lem}\label{lem:main}
+    Under Assumptions \ref{ass:2.1} and \ref{ass:logn}, the following holds, 
+    \begin{equation}\label{eqn:lastlem}
+        \mu = n\varepsilon_n\theta_i + \lambda_{i - k_{i_0}}(\mu^{-1}{Y_1}_{B_{i_0} \times B_{i_0}} + D_{i_0}) + O_{hp}((n\varepsilon_n)^{-1/2} + \varepsilon_n),
+    \end{equation}
+    where, ${Y_1}_{B_{i_0} \times B_{i_0}}$ is the restriction of $Y_i$ to the submatrix corresponding to the rows and columns from $B_{i_0}$ and $D_{i_0}$ is a deterministic matrix.
+\end{lem}
+\begin{proof}
+    The first step is to replace $Y_0$ by a diagonal matrix. From Assumption \ref{ass:2.1}, it follows that, $e_i^Te_j = \mathbb{I}_{i = j} + O(n^{-1})$. Using Lemma \ref{lem:4.6}, it follows that $\|{Y_0}_{B_{i_0} \times B_{i_0}} - n\varepsilon_n\theta_iI\| = O(\varepsilon_n)$. Now, we approximate the second order term by a deterministic matrix. Since $\mathbb{E}[W_n^2] = \mathbb{E}[A_n^2] - \mathbb{E}[A_n]^2$, we calculate both separately. 
+    \begin{align}
+        &e_i^T\mathbb{E}[A_n^2]e_j = \frac{1}{n}\sum_{k = 1}^n\sum_{l = 1}^nr_i(k/n)r_j(k/n) \varepsilon_nf(k/n, l/n)(1 - \varepsilon_n f(k/n, l/n)) \\ &\quad \quad + \frac{\varepsilon_n^2}{n}\sum_{k\ne l}r_i(k/n)r_j(l/n)\sum_{p = 1}^nf(k/n,p/n)f(l/n,p/n)\\
+        &\implies \frac{e_i^T\mathbb{E}[A_n^2]e_j}{n\varepsilon_n} = \int_{0}^1\int_0^1r_i(x)r_j(x)f(x, y) dxdy + O(n^{-1}) + n\varepsilon_n\theta_i^2 + O(\varepsilon_n).
+    \end{align}
+    where we have used 
+    $$\int_0^1\int_0^1\int_0^1r_i(x)r_j(y)f(z, x)f(z, y)dzdxdy = \theta_{i_0}^2\mathbb{I}_{i = j}.$$
+    Similarly, we have, 
+    \begin{align}
+        &e_i^T\mathbb{E}[A_n]^2e_j = \frac{\varepsilon_n^2}{n}\sum_{k = 1}^n\sum_{l = 1}^nr_i(k/n)r_j(k/n) f(k/n, l/n)^2 \\ &\quad \quad + \frac{\varepsilon_n^2}{n}\sum_{k\ne l}r_i(k/n)r_j(l/n)\sum_{p = 1}^nf(k/n,p/n)f(l/n,p/n) \\
+        &\implies \frac{e_i^T\mathbb{E}[A_n]^2e_j}{n\varepsilon_n} = \varepsilon_n\int_{0}^1\int_0^1r_i(x)r_j(x)f^2(x, y) dxdy + O(n^{-1}) + n\varepsilon_n\theta_i^2 + O(\varepsilon_n)
+    \end{align}, 
+    Hence, it follows that, 
+    $$\frac{e_i^T\mathbb{E}[W^2_n]e_j}{n\varepsilon_n} = \frac{1}{n^2}\sum_{k = 1}^n\sum_{l = 1}^nr_i(k/n)r_j(k/n) f(k/n, l/n) = \int_{0}^1\int_0^1r_i(x)r_j(x)f(x, y) dxdy + O(n^{-1}).$$
+    Hence, we define $D_{i_0}(i, j)$ to be the above integral to conclude the proof.
+\end{proof}
+The proof of theorem \ref{thm:main} will be complete, if $D_{i_0}$ can be separated from the eigenvalue. The next lemma shows that this is indeed possible if $\varepsilon_{\infty} = 0$.
+\begin{lem}
+    Suppose the $i - k_0$th eigenvalue of $D_{i_0}$ is $\psi$ with multiplicity $t$. Then
+    $$\lambda_{i - k_{i_0}}(\mu^{-1}{Y_1}_{B_{i_0} \times B_{i_0}} + D_{i_0}) = \psi + \lambda_{i - k_0 - t}(\mu^{-1}P^t{Y_1}_{B_{i_0} \times B_{i_0}}P) + O_{hp}(\varepsilon_n)$$
+    where $P$ is the matrix whose columns are the eigenvectors of $D_{i_0}$.
+\end{lem}
+\begin{proof}
+    The proof is similar to that of lemma \ref{lem:4.6}. The first step is to turn $D_{i_0}$ into a diagonal matrix. Let $D_{i_0} = P\Lambda P^T$, then it follows that
+    $$\lambda_{i - k_{i_0}}(\mu^{-1}{Y_1}_{B_{i_0} \times B_{i_0}} + D_{i_0}) = \lambda_{i - k_0}(\mu^{-1}P^t{Y_1}_{B_{i_0} \times B_{i_0}}P + \Lambda).$$
+    Consider the following partition of $\mu^{-1}P^t{Y_1}_{B_{i_0} \times B_{i_0}}P + \Lambda$ where we know that $ \mu^{-1}P^t{Y_1}_{B_{i_0} \times B_{i_0}}P = O_p(\sqrt{\varepsilon_n})$,  
+    $$\mu^{-1}P^t{Y_1}_{B_{i_0} \times B_{i_0}}P + \Lambda = \begin{bmatrix}
+        W & G \\
+        G^T & H
+    \end{bmatrix}$$
+    where $W$ corresponds to the $t \times t$ diagonal submatrix corresponding to the equal eigenvalues $\psi$. If $t = k_{i_0}$ then there is nothing to prove since $\Lambda$ is just a multiple of identity. Let us assume that $t < k_{i_0}$. We rename $\mu^{-1}P^t{Y_1}_{B_{i_0} \times B_{i_0}}P$ as $U$ and $\lambda_{i - k_0}(\mu^{-1}P^t{Y_1}_{B_{i_0} \times B_{i_0}}P + \Lambda)$ as $\lambda$. We observe that, 
+    $$U + \Lambda - \lambda I  = \begin{bmatrix}
+        W - \lambda I & G  \\
+        G^T  & H  - \lambda I
+    \end{bmatrix}$$
+    Since $H - \lambda I$ is invertible, it follows that $W - \lambda I  - G^T(H- \lambda I)^{-1}G$ is singular and therefore, $\lambda$ is also an eigenvector of $W - G^T(H - \lambda I )^{-1}G$. However, the entries of $G$ are from $U$ since $\Lambda$ is diagonal, and $\|(H - \lambda I)^{-1}\| = O_p(1)$, it follows that, $\|G^T(H - \lambda I)^{-1}G\| = O_p(\varepsilon_n)$. Therefore, if $j_i$ is the relative position of $\psi$ with respect to $W$, then, 
+    $$\lambda = \lambda_{j_i}(W) + O_p(\varepsilon_n) = \lambda_{j_i}(U) + \psi + O_p(\varepsilon_n).$$
+    This completes the proof.
+\end{proof}
+The above lemma essentially proves Theorem \ref{thm:main}. \\
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+    From the last two  lemmas we obtain 
+    $$\mu = n\varepsilon_n\theta_i  + \psi +  \lambda_{j_i}(\mu^{-1}P^t{Y_1}_{B_{i_0} \times B_{i_0}}P) + O_{p}((n\varepsilon_n)^{-1/2}+\varepsilon_n).$$
+    The proof is completed upon observing that $\mu^{-1}P^t{Y_1}_{B_{i_0} \times B_{i_0}}P = \frac{n\varepsilon_n\theta_i}{\mu}\lambda_{j_i}(P^TZ_nP)$ where $Z_n$ is as defined in the statement of the theorem.
+\end{proof}
+The proof of the case where $\varepsilon_{\infty} > 0$ requires the following lemma for $C_1$ functions. 
+\begin{lem}
+    If $f$ is almost surely differentiable with a continuous derivative, we have, 
+    $$\lim_{n\to \infty} \sum^{n - 1}_{k = 0}f(k/n)  - n\int_0^1f(x)dx = \frac{f(0) - f(1)}{2}.$$
+\end{lem}
+\begin{proof}
+    Indeed, 
+    \begin{align*}
+&\Biggl\lvert\frac12\left(f\left(\frac{k}{n}\right) + f\left(\frac{k+1}{n}\right)\right) - n\int_{k/n}^{(k+1)/n} f(x)\,dx\Biggr\rvert\\
+&\qquad = \frac{n}{2}\left\lvert \int_{k/n}^{(k+1)/n} \left(f\left(\frac{k+1}{n}\right)-f(x)\right) - \left(f(x) - f\left(\frac{k}{n}\right)\right)\,dx\right\rvert\\
+&\qquad = \frac{n}{2}\left\lvert\int_{k/n}^{(k+1)/n}\int_x^{(k+1)/n} f'(t)\,dt - \int_{k/n}^x f'(t)\,dt\,dx\right\rvert\\
+&\qquad = \frac{n}{2}\left\lvert\int_{k/n}^{(k+1)/n}\left(t-\frac{k}{n}\right)f'(t) - \left(\frac{k+1}{n}-t\right)f'(t)\,dt\right\rvert\\
+&\qquad = n\left\lvert\int_{k/n}^{(k+1)/n} \left(t-\frac{k+\frac12}{n}\right)f'(t)\,dt\right\rvert\\
+&\qquad = n\left\lvert\int_{k/n}^{(k+1)/n} \left(t-\frac{k+\frac12}{n}\right)\left(f'(t)- f'\left(\frac{k+\frac12}{n}\right)\right)\,dt\right\rvert\\
+&\qquad \leqslant n \cdot\omega_{f'}\left(\frac{1}{2n}\right) \int_{k/n}^{(k+1)/n} \left\lvert t-\frac{k+\frac12}{n}\right\rvert\,dt\\
+&\qquad = \frac{1}{4n}\cdot\omega_{f'}\left(\frac{1}{2n}\right),
+\end{align*}
+Summing up over $k$ and using the continuity of $f'$ yields the result. 
+\end{proof}
+The above result also holds for functions that are piecewise $C_1$ and thus, it follows that there exists a constant $D_{ij}$ such that for $f$ satisfying Assumption \ref{ass:2some}, 
+\begin{equation}\label{eq:D}
+    ne_i^Te_j = D_{ij} + o(1).
+\end{equation}
+Hence we have the following alternative to lemma \ref{lem:main}.
+\begin{lem}
+    Under Assumptions \ref{ass:2some} and \ref{ass:logn}, the following holds, 
+    $$\mu = n\varepsilon_n\theta_i + \lambda_{i - k_{i_0}}(\mu^{-1}{Y_1}_{B_{i_0} \times B_{i_0}} + D_{i_0}) + O_{hp}((n\varepsilon_n)^{-1/2}).$$
+     where, ${Y_1}_{B_{i_0} \times B_{i_0}}$ is the restriction of $Y_i$ to the submatrix corresponding to the rows and columns from $B_{i_0}$ and $D_{i_0}$ is a deterministic matrix.
+\end{lem}
+\begin{proof}
+    The proof of this lemma is exactly the same as that of lemma \ref{lem:main}. The only difference is that ${Y_0}_{B_{i_0} \times B_{i_0}}$ can no longer be approximated by $n\varepsilon_n\theta_i I$. However, in view of the above lemma, we can approximate it by $n\varepsilon_n\theta_i I + D$, where $D$ is as in \ref{eq:D}. The rest of the proof follows exactly as before since the deterministic matrices will all be absorbed into the matrix $D_{i_0}$.
+\end{proof}
+The last lemma proves the theorem for $\varepsilon_{\infty} > 0$. 
+\subsection{Proof of Theorem 2.4 and 2.5}\label{sec:4.1}
+\begin{proof}[Proof of Theorem 2.4]
+    Let $\lambda_i(A_n) = \mu$, and let $v$ be the corresponding eigenvector. Recall the matrix $V(\mu)$ defined as follows, 
+$$V(\mu)_{ij} = n\varepsilon_n\sqrt{\theta_i\theta_j}e_i^T\left(I - \frac{W_n}{\mu} \right)^{-1}e_i\mathbb{I}_{[|W_n|<\mu]}.$$
+We have already seen that $\mu$ is an eigenvalue of $V(\mu)$ with high probability with eigenvector $u = [\sqrt{\theta_1}(e_1^Tv), \dots, \sqrt{\theta_k}(e_k^Tv)]$. Without loss of generality we assume that $B_i = B_1$. Let $V:= V(\mu)$ We employ the same trick as before here, namely, 
+$$0 = (V - \mu I)u  = \begin{bmatrix}
+    F - \mu I & G \\
+    G^T & W - \mu I 
+\end{bmatrix}u$$
+\begin{equation}\label{eq:split}
+\implies 
+\begin{bmatrix}
+    F - \mu I  - G(H - \mu I )^{-1}G^T
+ & 0\\
+ G^T & H - \mu I 
+ \end{bmatrix}u = 0\implies (F - G(H - \mu I )^{-1}G^T)u_1 = \mu u_1
+ \end{equation}
+ where $u = [u_1 \quad u_2]$, the separation of $u$ according to the blocks. Lemma \ref{lem:4.1} shows that $\|u_1\|^2 = \theta_1 + o_{hp}(1)$ and $\|u_2\|^2 = o_{hp}(1)$. Therefore, we can dvide the last equation by $\sqrt{\theta_1}$ to ensure that that the norm of the eigenvector goes to 1. We hereby assume that $u_1$ has been appropriately normalised. The important observation here is that the eigenvectors of $F - G(H - \mu I )^{-1}G^T$ and $\varepsilon_n^{-1/2} (F - n\varepsilon_n\theta_1 I  - G(H - \mu I)^{-1}G^T)$ are same. Since $\|G(H - \mu I )^{-1}G^T\| = O_p(n^{-1})$, $\varepsilon_n^{-1/2} (F - n\varepsilon_n\theta_1 I  - G(H - \mu I)^{-1}G^T) \Rightarrow K $, where $K$ is a $k_1 \times k_1$ matrix with normal entries. $Cov(K_{ij}, K_{mn})$ can be calculated as in Theorem 2.3 in \cite{20jsp} according to the following formula, 
+ \begin{equation}\label{eq:cov}
+     Cov(K_{ij}, K_{mn}) = 2\int^1_0\int^1_0 r_i(x)r_j(y)r_m(x)r_n(y)f(x, y)(1 - \varepsilon_{\infty}f(x, y))dxdy.
+ \end{equation}
+ Finally from the implicit function theorem, it follows that the eigenvector is a continuous function when the matrix has a simple spectrum, which is true for $K$, and thus, from the continuous mapping theorem, the result follows. 
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem 2.5]
+    This theorem is a simple corollary of the previous theorem. Indeed, from \ref{eq:split}, it follows that 
+    \begin{align*}
+        G^Tu_1 + (H - \mu I )u_2 = 0 \implies n\varepsilon_nu_2 = \frac{n\varepsilon_n}{\mu}\left(I - \frac{H}{\mu}\right)^{-1}G^Tu_1 
+    \end{align*}
+    Now, $\left(I - \frac{H}{\mu} \right) \to Diag\left(1 - \frac{\theta_j}{\theta_1} : j\in B_1^c \right)$ in probability and $G^T_{ij} = D_{ij} + e_i^TW_ne_j+ {D_{1}}_{ij} + o_p(\sqrt{\varepsilon_n})$ where $D$ is as in \ref{eq:D} and $D_1$ corresponds to $D_{i_0}$ in lemma \ref{lem:main}. Thus, finally it follows that, 
+    $$n\varepsilon_nu_2 = Diag\left(1 - \frac{\theta_j}{\theta_1} : j\in B_1^c \right)(D + D_1)u_1 + Xu_1 + o_p(\varepsilon_n) $$
+    where $X_{ij} = e_i^TW_ne_j$. The theorem now follows easily upon observing $X_{ij} = O_p(\sqrt{\varepsilon_n})$. The covariances are exactly the same as in \ref{eq:cov}. 
+\end{proof}
+\section{Community Detection Applications}\label{sec:comdet}
+% Application of spectral results to community detection
+In this section, we extend the results obtained to the community detection problem. Throughout this section, $\varepsilon_n = 1$. Let us fix $k$, and define $f$ to be piecewise constant on $[0, 1]$ as follows, 
+$$f(x, y) = \begin{cases}
+    s \quad \text{if   } x, y \in [i/k, (i + 1)/k], i \in {0, \dots, k - 1},\\
+    p \quad \text{elsewhere}
+\end{cases}$$
+Then, $\mathbb{E}[A_n]$ has two eigenvalues $n(s + (k - 1)p)/k$ and $n(s - p)/k$, with multiplicities $1$ and $k - 1$ respectively. Clearly $e_1 = \frac{\sqrt{k}}{\sqrt{n}}[1, 1, \dots, 1]$, and $e_i$'s can be obtained by considering an orthonormal basis containing $e_i$ and replicating all the entries $\lfloor n/k\rfloor$ times. Clearly $e_i^Te_j = \mathbb{I}_{i = j}$ for all $n$. Theorem \ref{thm:main} clearly holds now, since $D_{i_0} = D_2$ in this case turns out to be a multiple of identity. The $O(\varepsilon_n)$ term is also not present since $Y_0$ here is a perfect diagonal matrix with all entries equal to $n/k(s - p)$. Hence, for $i \in \{2, \dots k\}$, we have, 
+$$\lambda_i(A_n) = n(s - p)/k + \Delta + \lambda_{i - 1}(Z_n) + O_p(n^{-1})$$
+where $\Delta$ is a constant that can be obtained from the integral equation \ref{eq:cov}, and $Z_n$ is the matrix as in Theorem \ref{thm:main}. The top $k$ eigenvalues after centering therefore fluctuate according to the eigenvalues of a Gaussian matrix with a certain covariance. The fluctuations of the second and third eigenvalues of $A_n$ for $k = 3$ match the theoretical derivations as shown below. 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Unknown-14.png}
+    \caption{Original fluctuation}
+    \label{fig:example}
+\end{figure}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Unknown-15.png}
+    \caption{Fluctuation according to Theorem \ref{thm:main}}
+    \label{fig:example}
+\end{figure}
+The $\lambda_1$ and $\lambda_2$ correspond to the eigenvalues of a $2 \times 2$ matrix with normal entries as described in theorem \ref{thm:main}.
+\section{Conclusion and Future Work}\label{sec:future}
+% Summary and open questions
+We have proven the results for the non-isolated case in this report. A future direction to work on would be the situation where $I_f$ has infinite rank. It is worthwhile to mention that theorems 2.4 and 2.5 are only useful if the multiplicity of a certain block is more than one, since otherwise, the results are rather weak in the sense that they provide the degenerate limits instead of the desired fluctuations. The scaling in the second part of theorem 2.5 is different from that in \cite{20jsp} since there is no centering involved and a joint fluctuation is anyway obtained without using CLT. Furthermore, assumption \ref{ass:logn} is rather strong compared to the assumptions in \cite{20jsp} even though all the theorems apart from theorem \ref{thm:spacing} hold under the reduced assumptions of \cite{20jsp}. The results here are expected to be further generalized in some future work where the assumptions on $f$ and $\varepsilon_n$ will be weakened. 
+
+
+% Bibliography will be generated automatically
+\printbibliography   
+
+
+\end{document}
